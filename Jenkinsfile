@@ -24,15 +24,16 @@ pipeline {
             }
         }
 
-        stage('3. Security Scan (OWASP ZAP)') {
-            steps {
-                sh '''
-                    docker run --rm -v $(pwd):/zap/wrk/:rw ghcr.io/zaproxy/zaproxy:stable \
-                    zap-baseline.py -t http://host.docker.internal:5000 -r reporte_zap.html || true
-                '''
-                archiveArtifacts artifacts: 'reporte_zap.html', allowEmptyArchive: true
-            }
+stage('3. Security Scan (OWASP ZAP)') {
+        steps {
+            sh '''
+                chmod 777 .
+                docker run --rm -v $(pwd):/zap/wrk/:rw ghcr.io/zaproxy/zaproxy:stable \
+                zap-baseline.py -t http://host.docker.internal:5000 -r reporte_zap.html || true
+            '''
+            archiveArtifacts artifacts: 'reporte_zap.html', allowEmptyArchive: true
         }
+    }
 
         stage('4. Deploy (Despliegue)') {
             steps {
