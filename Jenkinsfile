@@ -27,11 +27,13 @@ pipeline {
         stage('3. Security Scan (OWASP ZAP)') {
             steps {
                 sh '''
-                    docker rm -f zap-scanner || true
-                    docker run --name zap-scanner ghcr.io/zaproxy/zaproxy:stable \
+                    docker volume create zap_wrk || true
+                    docker run --rm -u root -v zap_wrk:/zap/wrk ghcr.io/zaproxy/zaproxy:stable \
                     zap-baseline.py -t http://host.docker.internal:5000 -r reporte_zap.html || true
-                    docker cp zap-scanner:/zap/wrk/reporte_zap.html ./reporte_zap.html
-                    docker rm -f zap-scanner || true
+                    docker rm -f zap-extractor || true
+                    docker create --name zap-extractor -v zap_wrk:/zap/wrk alpine
+                    docker cp zap-extractor:/zap/wrk/reporte_zap.html ./reporte_zap.html
+                    docker rm -f zap-extractor || true
                 '''
                 archiveArtifacts artifacts: 'reporte_zap.html', allowEmptyArchive: true
             }
