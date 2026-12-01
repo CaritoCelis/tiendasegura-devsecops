@@ -7,9 +7,12 @@ pipeline {
     }
 
     stages {
-        stage('1. Build (Construcción)') {
+        stage('1. Build & SCA (Dependencias)') {
             steps {
-                sh 'docker build -t ${IMAGE_NAME}:latest .'
+                sh '''
+                    docker build -t ${IMAGE_NAME}:latest .
+                    docker run --rm ${IMAGE_NAME}:latest pip-audit -r requirements.txt
+                '''
             }
         }
 
@@ -41,7 +44,7 @@ pipeline {
 
         stage('4. Deploy (Despliegue)') {
             steps {
-                sh 'echo "Aplicación desplegada en http://localhost:5000"'
+                sh 'echo "Aplicación segura desplegada en http://localhost:5000"'
             }
         }
     }
